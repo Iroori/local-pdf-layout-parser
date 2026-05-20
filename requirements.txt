@@ -1,0 +1,6 @@
+unstructured[pdf]
+pytesseract
+pdf2image
+onnxruntime
+unstructured-inference
+pillow
