@@ -6,16 +6,50 @@
 
 ---
 
-## 1. 시스템 요구사항 및 설치 (Mac OS)
+## 1. 시스템 요구사항 및 OS별 필수 유틸리티 설치
 
-이 도구는 로컬에서 고해상도 시각 레이아웃 파싱(`hi_res` 전략) 및 한국어/영어 OCR을 직접 구동하므로, 컴퓨터에 반드시 다음 시스템 유틸리티가 설치되어 있어야 합니다.
+이 도구는 로컬 컴퓨터에서 고해상도 시각 레이아웃 파싱(`hi_res` 전략) 및 한국어/영어 OCR을 직접 가동하므로, PDF를 이미지로 만드는 **Poppler**와 문자 해독 엔진인 **Tesseract OCR**이 시스템에 반드시 설치되어 있어야 합니다.
 
-터미널을 열고 다음 Homebrew 명령어를 실행하여 설치해 주세요:
+사용하시는 운영체제(OS)에 맞춰 아래 가이드를 진행해 주세요.
 
+### 🍎 macOS 설치 가이드
+터미널을 열고 **Homebrew**를 통해 간편하게 설치할 수 있습니다:
 ```bash
-# PDF 렌더러(Poppler) 및 OCR 엔진(Tesseract), 한글 언어팩 설치
+# PDF 렌더러(Poppler) 및 OCR 엔진(Tesseract) 및 한글 언어팩 설치
 brew install poppler tesseract tesseract-lang
 ```
+
+### 🐧 Linux (Ubuntu / Debian 계열) 설치 가이드
+터미널에서 아래 명령어를 차례로 실행합니다:
+```bash
+sudo apt update
+# Poppler 렌더러와 Tesseract OCR 및 한글/영어 언어팩 설치
+sudo apt install -y poppler-utils tesseract-ocr tesseract-ocr-kor tesseract-ocr-eng
+```
+
+### 🪟 Windows 설치 가이드
+윈도우 환경은 수동으로 프로그램을 다운로드하여 설치한 후, **시스템 환경 변수(PATH)**에 직접 등록해야 정상 감지됩니다.
+
+#### ① Tesseract OCR 설치
+1. [UB Mannheim Tesseract Wiki](https://github.com/UB-Mannheim/tesseract/wiki)에서 윈도우용 설치 파일(`.exe`)을 다운로드합니다.
+2. 설치 진행 중 **"Additional script data"** 및 **"Additional language data"** 설정 목록에서 **Korean**, **English** 언어 데이터를 꼭 체크하여 설치합니다. (기본 설치 경로: `C:\Program Files\Tesseract-OCR`)
+
+#### ② Poppler 설치
+1. [Poppler for Windows Releases (oschwartz10612)](https://github.com/oschwartz10612/poppler-windows/releases/)에서 최신 버전의 ZIP 압축 파일을 다운로드합니다.
+2. 압축을 푼 뒤 안전한 임의 폴더(예: `C:\Program Files\poppler`)로 이동시킵니다.
+3. 압축 폴더 내 실행 파일들이 들어있는 `bin` 폴더 경로(예: `C:\Program Files\poppler\Library\bin` 또는 `C:\Program Files\poppler\bin`)를 확보해 둡니다.
+
+#### ③ 환경 변수(PATH) 등록
+1. 윈도우 검색창에 **"시스템 환경 변수 편집"**을 검색하여 실행한 뒤 **[환경 변수(N)...]**를 클릭합니다.
+2. 하단의 **시스템 변수** 목록 중 `Path`를 선택하고 **[편집(I)...]**을 누릅니다.
+3. **[새로 만들기(N)]**를 눌러 아래 두 경로를 추가하고 모두 **[확인]**을 눌러 저장합니다.
+   * `C:\Program Files\Tesseract-OCR`
+   * `C:\Program Files\poppler\Library\bin` (또는 설치한 Poppler의 실제 bin 폴더 경로)
+4. **새 명령 프롬프트(CMD) 또는 PowerShell 창**을 열어 아래 명령어가 정상 감지되는지 확인합니다:
+   ```cmd
+   tesseract --version
+   pdftoppm -v
+   ```
 
 ---
 
@@ -23,14 +57,28 @@ brew install poppler tesseract tesseract-lang
 
 의존성 충돌을 방지하기 위해 가상환경(`venv`)을 생성하여 실행할 것을 적극 권장합니다.
 
+### 🍎/🐧 macOS & Linux 환경
 ```bash
-# 1. '/Users/roor2i/Desktop/사부작' 디렉토리로 이동 후 가상환경 생성
+# 1. 디렉토리로 이동 후 가상환경 생성
 python3 -m venv venv
 
-# 2. 가상환경 활성화 (macOS/Linux)
+# 2. 가상환경 활성화
 source venv/bin/activate
 
 # 3. 필수 패키지 설치
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 🪟 Windows 환경 (CMD 또는 PowerShell)
+```cmd
+:: 1. 가상환경 생성
+python -m venv venv
+
+:: 2. 가상환경 활성화 (PowerShell의 경우: .\venv\Scripts\Activate.ps1)
+call .\venv\Scripts\activate
+
+:: 3. 필수 패키지 설치
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
